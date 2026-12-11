@@ -737,10 +737,14 @@ section{padding-block:clamp(72px,10vw,136px)}
 })();
 </script>
 <script>
-/* Instagram vb. uygulama içi tarayıcılarda doğrudan TTS formuna kaydır (?tts veya #tts-form) */
+/* Instagram vb. uygulama içi tarayıcılarda doğrudan TTS formuna kaydır (?tts veya #tts-form); resimler yüklenip sayfa kaysa da kullanıcı dokunana kadar formda tut */
 (function(){var q=location.search,h=location.hash;if(!(/[?&]tts\b/.test(q)||h==='#tts-form'))return;
- function go(){var f=document.getElementById('tts-form');if(f){var y=f.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:Math.max(0,y),behavior:'instant'})}}
- document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1200)});setTimeout(go,150)})();
+ try{history.scrollRestoration='manual'}catch(e){}
+ var stop=false,t0=Date.now();function quit(){stop=true}
+ ['touchstart','wheel','keydown','mousedown'].forEach(function(e){window.addEventListener(e,quit,{passive:true,once:true})});
+ function go(){var f=document.getElementById('tts-form');if(!f)return;var y=f.getBoundingClientRect().top+window.pageYOffset-90;if(Math.abs(window.pageYOffset-y)>4)window.scrollTo({top:Math.max(0,y),behavior:'instant'})}
+ (function loop(){if(stop||Date.now()-t0>8000)return;go();setTimeout(loop,250)})();
+})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "744dffa7987e4b6ab7c3ef8e98efe8be"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
