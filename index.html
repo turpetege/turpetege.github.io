@@ -736,6 +736,12 @@ section{padding-block:clamp(72px,10vw,136px)}
  plan(GAP);
 })();
 </script>
+<script>
+/* Instagram vb. uygulama içi tarayıcılarda doğrudan TTS formuna kaydır (?tts veya #tts-form) */
+(function(){var q=location.search,h=location.hash;if(!(/[?&]tts\b/.test(q)||h==='#tts-form'))return;
+ function go(){var f=document.getElementById('tts-form');if(f){var y=f.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:Math.max(0,y),behavior:'instant'})}}
+ document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',function(){go();setTimeout(go,400);setTimeout(go,1200)});setTimeout(go,150)})();
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "744dffa7987e4b6ab7c3ef8e98efe8be"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
