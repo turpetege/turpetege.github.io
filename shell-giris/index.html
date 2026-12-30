@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f4f6fb">
 <title>Turpet Ege · Shell Ölüdeniz Günlük Kayıt</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030c5e'/%3E%3Cg fill='%23dca765'%3E%3Crect x='5' y='15' width='5' height='11'/%3E%3Crect x='11' y='6' width='5' height='20'/%3E%3Crect x='17' y='11' width='5' height='15'/%3E%3Crect x='23' y='16' width='5' height='10'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="shell-logo.png">
 <style>
 :root{--bg:#f4f6fb;--paper:#fff;--ink:#1b2333;--muted:#5b6474;--line:#dfe3ec;--blue:#030c5e;--red:#dd1d21;--gold:#dca765;--soft:#eef1f8;--ok:#2f7a45;--err:#b3261e;--warn:#8a5a00;
 --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -17,8 +17,9 @@ body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .logo{display:flex;align-items:center;gap:9px;color:var(--blue)}
 .logo svg{display:block;flex:none}
-.logo .ad{font-weight:700;letter-spacing:.06em;line-height:1.05;font-size:14px}
-.logo .ad small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--red);font-weight:600;margin-top:3px}
+.logo img{display:block;flex:none;height:auto}
+.logo .ad{font-weight:800;letter-spacing:.01em;line-height:1;font-size:22px;color:var(--red)}
+.logo .ad small{display:block;font-size:10.5px;letter-spacing:.2em;color:var(--blue);font-weight:600;margin-top:5px}
 .top .who{font-size:13px;color:var(--muted);text-align:right;line-height:1.35}
 .top .who b{display:block;color:var(--ink);font-weight:600;font-size:15px}
 .linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-size:13px;padding:2px 0;text-decoration:underline;cursor:pointer}
@@ -29,8 +30,8 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 /* PIN */
 .pin-screen{text-align:center;padding-top:5vh}
 .pin-screen .logo{justify-content:center;margin:0 auto 18px}
-.pin-screen .logo .ad{font-size:20px;text-align:left}
-.pin-screen .logo .ad small{font-size:12px}
+.pin-screen .logo .ad{font-size:38px;text-align:left}
+.pin-screen .logo .ad small{font-size:12.5px;letter-spacing:.3em;margin-top:7px}
 .pin-dots{display:flex;justify-content:center;gap:12px;margin:18px 0 8px}
 .pin-dots span{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted)}
 .pin-dots span.on{background:var(--blue);border-color:var(--blue)}
@@ -104,9 +105,9 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 <div class="wrap">
 
   <section id="ekranPin" class="pin-screen" hidden>
-    <div class="logo" aria-label="Turpet Ege Shell Ölüdeniz">
-      <svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#030c5e"/><g fill="#dca765"><rect x="5" y="15" width="5" height="11"/><rect x="11" y="6" width="5" height="20"/><rect x="17" y="11" width="5" height="15"/><rect x="23" y="16" width="5" height="10"/></g></svg>
-      <div class="ad">TURPET EGE<small>SHELL ÖLÜDENİZ</small></div>
+    <div class="logo" aria-label="Shell Ölüdeniz · Turpet Ege">
+      <img src="shell-logo.png" alt="" width="66" height="61">
+      <div class="ad">Shell<small>TURPET EGE</small></div>
     </div>
     <p class="eyebrow">Ölüdeniz</p>
     <h1>Günlük kayıt</h1>
@@ -120,8 +121,8 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
   <section id="ekranKayit" hidden>
     <div class="top">
       <div class="logo">
-        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#030c5e"/><g fill="#dca765"><rect x="5" y="15" width="5" height="11"/><rect x="11" y="6" width="5" height="20"/><rect x="17" y="11" width="5" height="15"/><rect x="23" y="16" width="5" height="10"/></g></svg>
-        <div class="ad">TURPET EGE<small>SHELL ÖLÜDENİZ</small></div>
+        <img src="shell-logo.png" alt="" width="38" height="35">
+        <div class="ad">Shell<small>TURPET EGE</small></div>
       </div>
       <div class="who">Giriş yapan<b id="kimAd">—</b><button class="linkbtn" id="cikisBtn" type="button">Çıkış yap</button></div>
     </div>
