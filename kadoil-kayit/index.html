@@ -69,7 +69,7 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 .msg.err{display:block;background:#fbe7e5;color:var(--err)}
 .msg.ok{display:block;background:#e5f2e8;color:var(--ok)}
 .msg.warn{display:block;background:#fff3d6;color:var(--warn)}
-.today h2{font-size:18px;margin:0 0 10px;color:var(--blue)}
+.today h2,#tamamKart h2{font-size:18px;margin:0 0 10px;color:var(--blue)}
 .today ul{list-style:none;margin:0;padding:0}
 .today li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .today li:first-child{border-top:0}
@@ -122,6 +122,14 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
       <div id="formMsg" class="msg"></div>
       <button class="btn" type="submit" id="kaydetBtn">Kaydet</button>
     </form>
+
+    <div class="card" id="tamamKart">
+      <h2>Günü tamamla</h2>
+      <p class="hint" style="margin:4px 0 12px">Günün bütün kayıtlarını (gün sonu, market, bankaya yatan, kasa çıkışı) girdikten sonra basın. O günün raporu Murat Bey'e ve ortaklara gider.</p>
+      <div class="field"><label for="tamamTarih">Tamamlanan gün</label><input id="tamamTarih" type="date"></div>
+      <div id="tamamMsg" class="msg"></div>
+      <button class="btn dark" type="button" id="tamamBtn">Günü tamamla</button>
+    </div>
 
     <div class="card today">
       <h2>Son girdiklerim</h2>
@@ -224,6 +232,8 @@ function kayitEkraniAc(son){
   turleriCiz();
   if(!secilenTur)turSec(TURLER[0]);
   sonCiz(son||[]);
+  if(!$('tamamTarih').value)$('tamamTarih').value=bugunStr(-1);
+  $('tamamTarih').max=bugunStr(0);
 }
 function turleriCiz(){
   $('types').innerHTML=TURLER.map(function(t){return '<button type="button" data-t="'+esc(t)+'" class="'+(t===secilenTur?'on':'')+'"><span class="ic" aria-hidden="true">'+IKON[t]+'</span>'+esc(t)+'</button>'}).join('');
@@ -442,6 +452,23 @@ $('onaylaBtn').addEventListener('click',function(){
   });
 });
 
+var tamamTekrar=false;
+$('tamamTarih').addEventListener('change',function(){tamamTekrar=false;$('tamamBtn').textContent='Günü tamamla';mesaj('tamamMsg','')});
+$('tamamBtn').addEventListener('click',function(){
+  var t=$('tamamTarih').value;
+  if(!t){mesaj('tamamMsg','Tarih seçin.');return}
+  if(mesgul)return;
+  if(!tamamTekrar&&!confirm(trTarih(t)+' gününü tamamlayıp raporu göndermek istiyor musunuz?'))return;
+  mesgul=true;$('tamamBtn').disabled=true;$('tamamBtn').textContent='Gönderiliyor…';
+  istek({islem:'tamamla',token:oturum.token,tarih:t,tekrar:tamamTekrar}).then(function(r){
+    mesgul=false;$('tamamBtn').disabled=false;$('tamamBtn').textContent='Günü tamamla';
+    if(!r.ok&&r.zatenTamam){tamamTekrar=true;mesaj('tamamMsg',r.hata,'warn');$('tamamBtn').textContent='Evet, yeniden gönder';return}
+    tamamTekrar=false;
+    if(!r.ok){if(r.oturumBitti){oturumSil();pinEkrani(r.hata);return}mesaj('tamamMsg',r.hata||'Tamamlanamadı.');return}
+    mesaj('tamamMsg',r.mesaj||'Gün tamamlandı, rapor gönderildi.','ok');
+  });
+});
+
 function sonCiz(liste){
   if(!liste.length){$('bugunListe').innerHTML='<li class="empty">Henüz kayıt yok.</li>';return}
   $('bugunListe').innerHTML=liste.map(function(x){
@@ -477,6 +504,10 @@ function demoIstek(g){
       window.__demo.son.unshift({gun:trTarih(k.tarih).slice(0,5),tur:k.tur+(k.degistir?' (değiştirildi)':''),aciklama:k.tur==='Gün sonu'?k.arac+' araç':(k.urun||k.musteri||k.banka||k.aciklama||''),tutar:k.tur==='Gelen mal'?lt(n0(k.litre)):tl(t)});
       window.__demo.son=window.__demo.son.slice(0,10);
       res({ok:true,son:window.__demo.son,mesaj:k.degistir?'Eski kayıt iptal edildi, yenisi alındı.':'Kayıt alındı. Teşekkürler!'});return}
+    if(g.islem==='tamamla'){window.__demo.tamam=window.__demo.tamam||{};
+      if(!window.__demo.gunler['Gün sonu|'+g.tarih]){res({ok:false,hata:trTarih(g.tarih)+' için gün sonu girilmemiş. Önce gün sonunu girin.'});return}
+      if(window.__demo.tamam[g.tarih]&&!g.tekrar){res({ok:false,zatenTamam:true,hata:trTarih(g.tarih)+' daha önce tamamlandı. Rapor yeniden gönderilsin mi?'});return}
+      window.__demo.tamam[g.tarih]=1;res({ok:true,mesaj:trTarih(g.tarih)+' tamamlandı, rapor gönderildi. Teşekkürler! (önizleme: e-posta gitmez)'});return}
     res({ok:true});
   },300)});
 }
