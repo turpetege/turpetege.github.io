@@ -15,7 +15,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)
 body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:560px;margin:0 auto;padding:16px 14px 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.top img{height:34px;width:auto;display:block}
+.logo{display:flex;align-items:center;gap:10px;color:var(--blue)}
+.logo img{display:block;flex:none;height:auto}
+.logo .ad{font-weight:700;font-size:12px;letter-spacing:.22em;line-height:1;color:var(--blue)}
 .top .who{font-size:13px;color:var(--muted);text-align:right;line-height:1.35}
 .top .who b{display:block;color:var(--ink);font-weight:600;font-size:15px}
 .linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-size:13px;padding:2px 0;text-decoration:underline;cursor:pointer}
@@ -25,7 +27,8 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 14px;margin-bottom:14px}
 /* PIN */
 .pin-screen{text-align:center;padding-top:5vh}
-.pin-screen img{height:60px;margin:0 auto 18px;display:block}
+.pin-screen .logo{justify-content:center;gap:14px;margin:0 auto 18px}
+.pin-screen .logo .ad{font-size:17px;letter-spacing:.28em}
 .pin-dots{display:flex;justify-content:center;gap:12px;margin:18px 0 8px}
 .pin-dots span{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted)}
 .pin-dots span.on{background:var(--blue);border-color:var(--blue)}
@@ -96,7 +99,7 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 <div class="wrap">
 
   <section id="ekranPin" class="pin-screen" hidden>
-    <img src="../imza/kadoil.png" alt="Kadoil" width="189" height="60">
+    <div class="logo" aria-label="Kadoil · Turpet Ege"><img src="kadoil-logo.png" alt="" width="50" height="64"><div class="ad">TURPET EGE</div></div>
     <p class="eyebrow">Gazi Bulvarı</p>
     <h1>Günlük kayıt</h1>
     <p class="lead">PIN'inizi girin.</p>
@@ -108,7 +111,7 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 
   <section id="ekranKayit" hidden>
     <div class="top">
-      <img src="../imza/kadoil.png" alt="Kadoil" width="107" height="34">
+      <div class="logo" aria-label="Kadoil · Turpet Ege"><img src="kadoil-logo.png" alt="" width="28" height="36"><div class="ad">TURPET EGE</div></div>
       <div class="who">Giriş yapan<b id="kimAd">—</b><button class="linkbtn" id="cikisBtn" type="button">Çıkış yap</button></div>
     </div>
     <div id="demoKayit" class="demo" hidden>Önizleme: kayıtlar hiçbir yere gönderilmez</div>
