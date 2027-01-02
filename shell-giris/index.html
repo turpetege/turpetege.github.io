@@ -140,7 +140,7 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 
     <div class="card" id="tamamKart">
       <h2>Günü tamamla</h2>
-      <p class="hint" style="margin:4px 0 12px">Günün bütün kayıtlarını (gün sonu, market, gelen mal, bankaya yatan, cari tahsilat, kasa çıkışı) girdikten sonra basın. O günün raporu Murat Bey'e ve ortaklara gider.</p>
+      <p class="hint" style="margin:4px 0 12px">Günün bütün kayıtlarını (gün sonu, market, gelen mal, bankaya yatan, cari tahsilat, kasa çıkışı; Shell mahsup olduğunda onu da) girdikten sonra basın. O günün raporu Murat Bey'e ve ortaklara gider.</p>
       <div class="field"><label for="tamamTarih">Tamamlanan gün</label><input id="tamamTarih" type="date"></div>
       <div id="tamamMsg" class="msg"></div>
       <button class="btn dark" type="button" id="tamamBtn">Günü tamamla</button>
@@ -181,8 +181,16 @@ var DEMO = !SERVIS_URL || /[?&]onizleme(=|&|$)/.test(location.search);
 var OTURUM_ANAHTAR = 'shell_giris_oturum';
 var oturum = null, L = null, V = {}, secilenTur = null, bekleyen = null, mesgul = false, sonTarih = null, mevcut = null;
 
-var TURLER = ['Gün sonu','Market','Gelen mal','Bankaya yatan','Cari tahsilat','Kasa çıkışı'];
-var IKON = {'Gün sonu':'⛽','Market':'🛒','Gelen mal':'🚚','Bankaya yatan':'🏦','Cari tahsilat':'📒','Kasa çıkışı':'⬆️'};
+var TURLER = ['Gün sonu','Market','Gelen mal','Bankaya yatan','Cari tahsilat','Kasa çıkışı','Shell mahsup'];
+var MAHSUP_KART=['TTS + Gift kart','Partner kart','Hediye kart / mobil ödeme'];
+var AY_ADI=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+/* Son biten 6 dönem (Shell 10 günde bir faturalar): değer = dönem sonu yyyy-aa-gg */
+function donemler(){var b=bugunStr(0),y=+b.slice(0,4),m=+b.slice(5,7),out=[];
+  for(var i=0;i<4&&out.length<6;i++){var yy=y,mm=m-i;while(mm<1){mm+=12;yy--}var s=new Date(Date.UTC(yy,mm,0)).getUTCDate();
+    [[21,s],[11,20],[1,10]].forEach(function(p){var e=yy+'-'+('0'+mm).slice(-2)+'-'+('0'+p[1]).slice(-2);if(e<b&&out.length<6)out.push([e,p[0]+'–'+p[1]+' '+AY_ADI[mm-1]+' '+yy])})}
+  return out}
+function donemAdi(e){var d=donemler().filter(function(x){return x[0]===e})[0];return d?d[1]:trTarih(e)}
+var IKON = {'Gün sonu':'⛽','Market':'🛒','Gelen mal':'🚚','Bankaya yatan':'🏦','Cari tahsilat':'📒','Kasa çıkışı':'⬆️','Shell mahsup':'🔄'};
 var URUNLER = [['kb','KB95 V-Power'],['dz','V-Power Diesel'],['lpg','LPG']];
 var TAHSILAT = [['nakit','Nakit'],['isbank','İşbank POS'],['garanti','Garanti POS'],['vakif','Vakıfbank POS'],['halk','Halkbank POS'],
   ['kiralik','Kiralık araç'],['cariler','Cariler (veresiye)'],['mobil','Mobil ödeme'],['arizaTts','Arıza TTS satış'],['gif','GIF'],
@@ -313,6 +321,11 @@ function turSec(t){
     h+=ikili(alan('tutar','Tahsil edilen ₺',para('tutar'),true),alan('nereye','Nereye geldi',secim('nereye',L.cariNereye||[]),true));
     h+=alan('aciklama','Müşteri / not',giris('aciklama','text','isteğe bağlı'));
     h+='<p class="hint" style="margin:-4px 0 14px">Cari müşterinin borcunu ödemesi. Aynı gün birden fazla girilebilir, toplanır.</p>';
+  } else if(t==='Shell mahsup'){
+    h+=alan('tarih','Mahsup tarihi',giris('tarih','date'),true);
+    h+=ikili(alan('kart','Kart',secim('kart',MAHSUP_KART),true),alan('donem','Dönem',secim('donem',donemler()),true));
+    h+=ikili(alan('tutar','Mahsup edilen ₺',para('tutar'),true),alan('fatura','Fatura no',giris('fatura','text','isteğe bağlı')));
+    h+='<p class="hint" style="margin:-4px 0 14px">Shell faturadan mahsup edince girin. TTS (gift kart dahil) ve Partner ayrı ayrı girilir. Aynı dönem yeniden girilirse eskisinin yerine geçer.</p>';
   } else if(t==='Kasa çıkışı'){
     h+=tarihAlan();
     h+=alan('kasa','Hangi kasadan',secim('kasa',KASALAR),true);
@@ -321,7 +334,7 @@ function turSec(t){
     h+='<p class="hint" style="margin:-4px 0 14px">Bankaya yatan para için "Bankaya yatan"ı seçin.</p>';
   }
   $('alanlar').innerHTML=h;
-  F('tarih').value=sonTarih||(t==='Kasa çıkışı'||t==='Bankaya yatan'||t==='Cari tahsilat'||t==='Gelen mal'?bugunStr(0):bugunStr(-1));
+  F('tarih').value=sonTarih||(t==='Kasa çıkışı'||t==='Bankaya yatan'||t==='Cari tahsilat'||t==='Gelen mal'||t==='Shell mahsup'?bugunStr(0):bugunStr(-1));
   F('tarih').max=bugunStr(0);
   if(t==='Gün sonu')URUNLER.forEach(function(u){['pompa','alis'].forEach(function(a){var k=u[0]+'_'+a;if(V[k]!==undefined&&V[k]!=='')F(k).value=fmtGiris(V[k])})});
   if(t==='Kasa çıkışı'){F('kasa').addEventListener('change',onerileriDoldur);onerileriDoldur()}
@@ -389,7 +402,7 @@ function denetle(k){
   function sayiMi(x,eksiOlur){if(bos(x))return true;var n=sayi(x);return !isNaN(n)&&(eksiOlur||n>=0)}
   if(!k.tarih)return['tarih','Tarih eksik.'];
   if(k.tarih>bugunStr(0))return['tarih','İleri bir tarihe giriş yapılamaz.'];
-  var metinler={tur:1,tarih:1,not:1,aciklama:1,kasa:1,banka:1,nereye:1,urun:1,kayitNo:1};
+  var metinler={tur:1,tarih:1,not:1,aciklama:1,kasa:1,banka:1,nereye:1,urun:1,kayitNo:1,kart:1,donem:1,fatura:1};
   for(var a in k){if(metinler[a])continue;if(!sayiMi(k[a],a==='acikFazla'))return[a,'Rakamları sadece sayıyla yazın (örn. 3500 ya da 3.500,50).']}
   if(k.tur==='Gün sonu'){
     if(!bos(k.arac)&&!/^\d{1,5}$/.test(k.arac))return['arac','Araç sayısını tam sayı olarak yazın.'];
@@ -413,6 +426,10 @@ function denetle(k){
   } else if(k.tur==='Cari tahsilat'){
     if(!poz(k.tutar))return['tutar','Tutarı yazın.'];
     if(!k.nereye&&(L.cariNereye||[]).length)return['nereye','Paranın nereye geldiğini seçin.'];
+  } else if(k.tur==='Shell mahsup'){
+    if(!k.kart)return['kart','Kartı seçin.'];
+    if(!k.donem)return['donem','Dönemi seçin.'];
+    if(!poz(k.tutar))return['tutar','Mahsup edilen tutarı yazın.'];
   } else if(k.tur==='Kasa çıkışı'){
     if(!k.kasa)return['kasa','Kasayı seçin.'];
     if(!k.aciklama)return['aciklama','Ne için olduğunu yazın.'];
@@ -455,6 +472,8 @@ function onayGoster(k){
     s.push(['Kasa',k.kasa],['Banka',k.banka],['Tutar',tl(sayi(k.tutar))]);
   } else if(k.tur==='Cari tahsilat'){
     s.push(['Tutar',tl(sayi(k.tutar))]);if(k.nereye)s.push(['Nereye',k.nereye]);if(k.aciklama)s.push(['Not',k.aciklama]);
+  } else if(k.tur==='Shell mahsup'){
+    s.push(['Kart',k.kart],['Dönem',donemAdi(k.donem)],['Mahsup edilen',tl(sayi(k.tutar))]);if(k.fatura)s.push(['Fatura no',k.fatura]);
   } else if(k.tur==='Kasa çıkışı'){
     s.push(['Kasa',k.kasa],['Ne için',k.aciklama],['Tutar',tl(sayi(k.tutar))]);
   }
@@ -540,6 +559,7 @@ function demoIstek(g){
       else if(k.tur==='Market'){MARKET.concat([['sigara']]).forEach(function(a){gun[a[0]]=k[a[0]]});gun.marketVar=true;var mt=0;MARKET.forEach(function(a){mt+=n0(k[a[0]])});ac='Market tahsilatı';tut=tl(mt)}
       else if(k.tur==='Gelen mal'){var u=URUNLER.filter(function(x){return x[0]===k.urun})[0];ac=u[1]+' · '+fyt(n0(k.fiyat))+' ₺/lt'+(k.aciklama?' · '+k.aciklama:'');tut=lt(n0(k.litre))}
       else if(k.tur==='Cari tahsilat'){ac=[k.nereye,k.aciklama].filter(String).join(' · ');tut=tl(n0(k.tutar))}
+      else if(k.tur==='Shell mahsup'){ac=k.kart+' · '+donemAdi(k.donem)+(k.fatura?' · fatura '+k.fatura:'');tut=tl(n0(k.tutar))}
       else {ac=k.kasa+' · '+(k.tur==='Bankaya yatan'?k.banka.toLocaleUpperCase('tr-TR')+' YATAN':k.aciklama);tut=tl(n0(k.tutar))}
       D.son.unshift({gun:trTarih(k.tarih).slice(0,5),tur:k.tur,aciklama:ac,tutar:tut});D.son=D.son.slice(0,10);
       res({ok:true,son:D.son,varsayilan:DV,mesaj:var_?'Eski '+k.tur.toLowerCase()+' yerine yenisi kaydedildi.':'Kayıt alındı. Teşekkürler!'});return}
