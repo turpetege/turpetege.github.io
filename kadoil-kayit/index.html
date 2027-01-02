@@ -131,7 +131,7 @@ p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;line-height:1.5}
 
     <div class="card" id="tamamKart">
       <h2>Günü tamamla</h2>
-      <p class="hint" style="margin:4px 0 12px">Günün bütün kayıtlarını (gün sonu, market, bankaya yatan, kasa çıkışı) girdikten sonra basın. O günün raporu Murat Bey'e ve ortaklara gider.</p>
+      <p class="hint" style="margin:4px 0 12px">Günün bütün kayıtlarını (gün sonu, market, bankaya yatan, kasa çıkışı, döviz) girdikten sonra basın. O günün raporu Murat Bey'e ve ortaklara gider.</p>
       <div class="field"><label for="tamamTarih">Tamamlanan gün</label><input id="tamamTarih" type="date"></div>
       <div id="tamamMsg" class="msg"></div>
       <button class="btn dark" type="button" id="tamamBtn">Günü tamamla</button>
@@ -172,8 +172,9 @@ var DEMO = !SERVIS_URL && /[?&]onizleme(=|&|$)/.test(location.search);
 var OTURUM_ANAHTAR = 'kadoil_kayit_oturum';
 var oturum = null, L = null, secilenTur = null, bekleyen = null, mesgul = false, sonTarih = null;
 
-var TURLER = ['Gün sonu','Market','Gelen mal','Bankaya yatan','Cari tahsilat','Kasa çıkışı'];
-var IKON = {'Gün sonu':'⛽','Market':'🛒','Gelen mal':'🚚','Bankaya yatan':'🏦','Cari tahsilat':'📒','Kasa çıkışı':'⬆️'};
+var TURLER = ['Gün sonu','Market','Gelen mal','Bankaya yatan','Cari tahsilat','Kasa çıkışı','Döviz'];
+var DOVIZLER = ['EUR','USD','GBP'], DOVIZ_SEMBOL = {EUR:'€',USD:'$',GBP:'£'};
+var IKON = {'Gün sonu':'⛽','Market':'🛒','Gelen mal':'🚚','Bankaya yatan':'🏦','Cari tahsilat':'📒','Kasa çıkışı':'⬆️','Döviz':'💱'};
 var URUNLER = ['Motorin %50','Motorin T-3','Benzin %50','Benzin %80'];
 var POS = ['İşbank','Garanti','Vakıfbank','Halk Bank'];
 var KASALAR = ['Akaryakıt kasası','Market kasası'];
@@ -301,6 +302,12 @@ function turSec(t){
     h+=alan('aciklama','Ne için',giris('aciklama','text','örn. İkram, kargo, masraf'),true);
     h+=alan('tutar','Tutar ₺',para('tutar'),true);
     h+='<p class="hint" style="margin:-4px 0 14px">Bankaya yatan para için "Bankaya yatan"ı seçin.</p>';
+  } else if(t==='Döviz'){
+    h+=alan('tarih','Tarih',giris('tarih','date'),true);
+    h+='<div class="row2">'+alan('dovizHareket','Giriş / çıkış',secim('dovizHareket',['Giriş','Çıkış']),true)+alan('dovizCins','Para birimi',secim('dovizCins',DOVIZLER),true)+'</div>';
+    h+=alan('tutar','Tutar (döviz)',giris('tutar','text','0','inputmode="decimal" data-sayi="1"'),true);
+    h+=alan('aciklama','Ne için',giris('aciklama','text','örn. müşteri euro ile ödedi, bozduruldu'));
+    h+='<p class="hint" style="margin:-4px 0 14px">Kasadaki euro, dolar ve sterlin. Tutarı döviz olarak yazın; TL kasasına eklenmez. Çıkışta ne için olduğunu yazın.</p>';
   }
   $('alanlar').innerHTML=h;
   var f=$('form');
@@ -393,6 +400,11 @@ function denetle(k){
     if(!k.kasa)return['kasa','Kasayı seçin.'];
     if(!k.aciklama)return['aciklama','Ne için olduğunu yazın.'];
     if(!poz(k.tutar))return['tutar','Tutarı yazın.'];
+  } else if(k.tur==='Döviz'){
+    if(!k.dovizHareket)return['dovizHareket','Giriş mi çıkış mı seçin.'];
+    if(!k.dovizCins)return['dovizCins','Para birimini seçin.'];
+    if(!poz(k.tutar))return['tutar','Tutarı yazın.'];
+    if(k.dovizHareket==='Çıkış'&&!k.aciklama)return['aciklama','Çıkışın ne için olduğunu yazın.'];
   }
   return null;
 }
@@ -431,6 +443,8 @@ function onayGoster(k){
     s.push(['Müşteri',k.musteri],['Tutar',tl(sayi(k.tutar))],['Ödeme',k.odeme]);if(k.aciklama)s.push(['Not',k.aciklama]);
   } else if(k.tur==='Kasa çıkışı'){
     s.push(['Kasa',k.kasa],['Ne için',k.aciklama],['Tutar',tl(sayi(k.tutar))]);
+  } else if(k.tur==='Döviz'){
+    s.push(['Döviz',k.dovizHareket],['Tutar',sayi(k.tutar).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(DOVIZ_SEMBOL[k.dovizCins]||k.dovizCins)]);if(k.aciklama)s.push(['Ne için',k.aciklama]);
   }
   if((k.tur==='Gün sonu'||k.tur==='Market')&&!uyari)uyari='';
   $('onayListe').innerHTML=s.map(function(r){return r[0]==='#'?'<dt class="h">'+esc(r[1])+'</dt>':'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('');
