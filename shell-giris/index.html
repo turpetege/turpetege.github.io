@@ -278,6 +278,7 @@ function turSec(t){
     h+=ikili(tarihAlan(),alan('arac','Araç sayısı',giris('arac','text','örn. 412','inputmode="numeric"')));
     h+='<div id="mevcutNot"></div>';
     h+='<p class="sub">Akaryakıt satışı (otomasyon raporundan)</p>';
+    h+='<p class="hint" style="margin:-4px 0 10px">O gün fiyatıyla tanker girildiyse o ürünün alış fiyatını sistem tankerlerin ortalamasıyla yazar.</p>';
     URUNLER.forEach(function(u){var k=u[0];
       h+='<div class="urun"><h4>'+esc(u[1])+'</h4><div class="row4">'+
         alan(k+'_lt','Litre',giris(k+'_lt','text','0','inputmode="decimal"'))+alan(k+'_tutar','Tutar ₺',para(k+'_tutar'))+
@@ -300,8 +301,9 @@ function turSec(t){
   } else if(t==='Gelen mal'){
     h+=tarihAlan();
     h+=alan('urun','Ürün',secim('urun',URUNLER),true);
-    h+=ikili(alan('litre','Gelen litre',giris('litre','text','örn. 15000','inputmode="decimal"'),true),alan('aciklama','İrsaliye / fatura no',giris('aciklama','text','isteğe bağlı')));
-    h+='<p class="hint" style="margin:-4px 0 14px">Alış fiyatını o günün gün sonunda yazın.</p>';
+    h+=ikili(alan('litre','Gelen litre',giris('litre','text','örn. 15000','inputmode="decimal"'),true),alan('fiyat','Alış fiyatı ₺/lt (fatura)',para('fiyat'),true));
+    h+=alan('aciklama','İrsaliye / fatura no',giris('aciklama','text','isteğe bağlı'));
+    h+='<p class="hint" style="margin:-4px 0 14px">Aynı gün birden fazla tanker gelirse her birini ayrı girin. Günün alış fiyatını sistem litreye göre ortalar.</p>';
   } else if(t==='Bankaya yatan'){
     h+=tarihAlan();
     h+=ikili(alan('kasa','Hangi kasadan',secim('kasa',KASALAR),true),alan('banka','Banka',secim('banka',L.bankalar||[]),true));
@@ -403,6 +405,7 @@ function denetle(k){
   } else if(k.tur==='Gelen mal'){
     if(!k.urun)return['urun','Ürünü seçin.'];
     if(!poz(k.litre))return['litre','Gelen litreyi yazın.'];
+    if(!poz(k.fiyat)||sayi(k.fiyat)>=1000)return['fiyat','Faturadaki alış fiyatını yazın (₺/lt).'];
   } else if(k.tur==='Bankaya yatan'){
     if(!k.kasa)return['kasa','Hangi kasadan yatırıldığını seçin.'];
     if(!k.banka)return['banka','Bankayı seçin.'];
@@ -447,7 +450,7 @@ function onayGoster(k){
     if(n0(k.mNakit)===0)s.push(['Market nakit',tl(0)]);
   } else if(k.tur==='Gelen mal'){
     var u=URUNLER.filter(function(x){return x[0]===k.urun})[0];
-    s.push(['Ürün',u?u[1]:k.urun],['Litre',lt(sayi(k.litre))]);if(k.aciklama)s.push(['Belge',k.aciklama]);
+    s.push(['Ürün',u?u[1]:k.urun],['Litre',lt(sayi(k.litre))],['Alış fiyatı',fyt(sayi(k.fiyat))+' ₺/lt'],['Tutar',tl(sayi(k.litre)*sayi(k.fiyat))]);if(k.aciklama)s.push(['Belge',k.aciklama]);
   } else if(k.tur==='Bankaya yatan'){
     s.push(['Kasa',k.kasa],['Banka',k.banka],['Tutar',tl(sayi(k.tutar))]);
   } else if(k.tur==='Cari tahsilat'){
@@ -535,7 +538,7 @@ function demoIstek(g){
       var tut='',ac='';
       if(k.tur==='Gün sonu'){Object.keys(k).forEach(function(a){gun[a]=k[a]});gun.gunSonuVar=true;var lt_=0,tl_=0;URUNLER.forEach(function(u){lt_+=n0(k[u[0]+'_lt']);tl_+=n0(k[u[0]+'_tutar']);if(k[u[0]+'_pompa'])DV[u[0]+'_pompa']=k[u[0]+'_pompa'];if(k[u[0]+'_alis'])DV[u[0]+'_alis']=k[u[0]+'_alis']});ac=(k.arac?k.arac+' araç · ':'')+lt(lt_);tut=tl(tl_)}
       else if(k.tur==='Market'){MARKET.concat([['sigara']]).forEach(function(a){gun[a[0]]=k[a[0]]});gun.marketVar=true;var mt=0;MARKET.forEach(function(a){mt+=n0(k[a[0]])});ac='Market tahsilatı';tut=tl(mt)}
-      else if(k.tur==='Gelen mal'){var u=URUNLER.filter(function(x){return x[0]===k.urun})[0];ac=u[1]+(k.aciklama?' · '+k.aciklama:'');tut=lt(n0(k.litre))}
+      else if(k.tur==='Gelen mal'){var u=URUNLER.filter(function(x){return x[0]===k.urun})[0];ac=u[1]+' · '+fyt(n0(k.fiyat))+' ₺/lt'+(k.aciklama?' · '+k.aciklama:'');tut=lt(n0(k.litre))}
       else if(k.tur==='Cari tahsilat'){ac=[k.nereye,k.aciklama].filter(String).join(' · ');tut=tl(n0(k.tutar))}
       else {ac=k.kasa+' · '+(k.tur==='Bankaya yatan'?k.banka.toLocaleUpperCase('tr-TR')+' YATAN':k.aciklama);tut=tl(n0(k.tutar))}
       D.son.unshift({gun:trTarih(k.tarih).slice(0,5),tur:k.tur,aciklama:ac,tutar:tut});D.son=D.son.slice(0,10);
